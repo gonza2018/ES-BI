@@ -106,6 +106,41 @@ class EnlacePrimeraVezTests(BaseAccesos):
         self.assertEqual(self.client.get(url).status_code, 200)
 
 
+class CorreoProvisorioTests(BaseAccesos):
+    def setUp(self):
+        super().setUp()
+        self.provisorio = Usuario.objects.create_user("gutierrez.rearte@gserelic.com", None, nombre="Walter Gutiérrez", tratamiento="C.P.N.")
+        self.provisorio.groups.add(self.grupo)
+
+    def test_correo_real_no_ve_el_campo(self):
+        _, url = self.carta()
+        self.assertNotContains(self.client.get(url), "Su correo electrónico (opcional)")
+
+    def test_provisorio_ve_el_campo_y_puede_dejarlo_vacio(self):
+        _, url = self.carta(self.provisorio)
+        self.assertContains(self.client.get(url), "Su correo electrónico (opcional)")
+        r = self.client.post(url, {"new_password1": "una-clave-larga-1", "new_password2": "una-clave-larga-1", "correo": ""})
+        self.assertRedirects(r, "/portal/tablero/pbg-sde/", fetch_redirect_response=False)
+        self.provisorio.refresh_from_db()
+        self.assertEqual(self.provisorio.email, "gutierrez.rearte@gserelic.com")
+
+    def test_provisorio_registra_su_correo_y_luego_ingresa_con_el_enlace(self):
+        _, url = self.carta(self.provisorio)
+        self.client.post(url, {"new_password1": "una-clave-larga-1", "new_password2": "una-clave-larga-1", "correo": "WGR@Economia.gob.ar"})
+        self.provisorio.refresh_from_db()
+        self.assertEqual(self.provisorio.email, "wgr@economia.gob.ar")
+        self.client.logout()
+        r = self.client.post(url, {"password": "una-clave-larga-1"})
+        self.assertRedirects(r, "/portal/tablero/pbg-sde/", fetch_redirect_response=False)
+
+    def test_correo_ya_usado_se_rechaza(self):
+        _, url = self.carta(self.provisorio)
+        r = self.client.post(url, {"new_password1": "una-clave-larga-1", "new_password2": "una-clave-larga-1", "correo": "ana@dgeyc.gob.ar"})
+        self.assertContains(r, "Ese correo ya está registrado")
+        self.provisorio.refresh_from_db()
+        self.assertFalse(self.provisorio.has_usable_password())
+
+
 class EnlaceConContrasenaTests(BaseAccesos):
     def setUp(self):
         super().setUp()

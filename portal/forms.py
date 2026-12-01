@@ -1,5 +1,7 @@
 from django import forms
-from django.contrib.auth.forms import AuthenticationForm
+from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.contrib.auth.forms import AuthenticationForm, SetPasswordForm
 
 
 class LoginCorreoForm(AuthenticationForm):
@@ -60,3 +62,43 @@ class CartaAccesoForm(forms.Form):
         self.fields["paquete"].queryset = paquetes
         if not tiene_contrasena:
             del self.fields["restablecer"]
+
+
+def correo_provisorio(usuario):
+    """True si el correo cargado es provisorio (del dominio CORREO_PROVISORIO_DOMINIO)."""
+    dominio = getattr(settings, "CORREO_PROVISORIO_DOMINIO", "")
+    return bool(dominio) and (usuario.email or "").lower().endswith("@" + dominio)
+
+
+class CrearContrasenaForm(SetPasswordForm):
+    """Creación de contraseña con el enlace de la carta. Si el correo cargado es provisorio,
+    ofrece (opcional) que la persona escriba el suyo; si lo deja vacío, se conserva el provisorio."""
+
+    correo = forms.EmailField(
+        label="Su correo electrónico (opcional)",
+        required=False,
+        help_text="No es necesario: con el enlace o el código QR de su carta solo se le pide la contraseña. "
+        "Si lo escribe, también podrá ingresar con su correo y su contraseña.",
+        widget=forms.EmailInput(attrs={"autocomplete": "email", "class": "form-control", "placeholder": "nombre@ejemplo.gob.ar"}),
+    )
+
+    def __init__(self, user, *args, **kwargs):
+        super().__init__(user, *args, **kwargs)
+        for campo in self.fields.values():
+            campo.widget.attrs.setdefault("class", "form-control")
+        if not correo_provisorio(user):
+            del self.fields["correo"]
+
+    def clean_correo(self):
+        correo = (self.cleaned_data.get("correo") or "").strip().lower()
+        if correo and get_user_model().objects.filter(email__iexact=correo).exclude(pk=self.user.pk).exists():
+            raise forms.ValidationError("Ese correo ya está registrado. Escriba otro o deje el campo vacío.")
+        return correo
+
+    def save(self, commit=True):
+        usuario = super().save(commit=False)
+        if self.cleaned_data.get("correo"):
+            usuario.email = self.cleaned_data["correo"]
+        if commit:
+            usuario.save()
+        return usuario

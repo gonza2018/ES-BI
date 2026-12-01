@@ -222,6 +222,9 @@ WHATSAPP_NUMERO = "".join(c for c in os.environ.get("WHATSAPP_NUMERO", "") if c.
 # Firma de cartas, correos y avisos (el remitente es siempre la firma, sin logos).
 FIRMA_NOMBRE = os.environ.get("FIRMA_NOMBRE", "Lic. en Economía Gonzalo Javier Sereno")
 FIRMA_MATRICULA = os.environ.get("FIRMA_MATRICULA", "CPCESE M. 22")
+# Correo provisorio: cuando no se conoce el correo de un destinatario se carga uno de este dominio
+# (ej. nombre.apellido@gserelic.com). La persona puede reemplazarlo al crear su contraseña.
+CORREO_PROVISORIO_DOMINIO = os.environ.get("CORREO_PROVISORIO_DOMINIO", "gserelic.com").strip().lower()
 CARTA_CIUDAD = os.environ.get("CARTA_CIUDAD", "Santiago del Estero")
 # Firma manuscrita para la carta PDF. PRIVADA: vive en el disco de datos (nunca en static/
 # ni en el repositorio, que son públicos). Se sube desde /gestion/firma/.
