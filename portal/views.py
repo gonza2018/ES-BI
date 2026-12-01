@@ -1,6 +1,5 @@
 from django.contrib.auth import authenticate, login
 from django.contrib.auth import views as auth_views
-from django.contrib.auth.forms import SetPasswordForm
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
 from django.http import FileResponse, Http404
@@ -14,7 +13,7 @@ from config.middleware import CSP_PAQUETES
 
 from .accesos import acceso_vencido, buscar_acceso
 from .marca import contexto_marca, es_neutro, host_tablero
-from .forms import ContrasenaAccesoForm, LoginCorreoForm
+from .forms import ContrasenaAccesoForm, CrearContrasenaForm, LoginCorreoForm
 from .models import Paquete
 from .paquetes import TIPOS_SERVIDOS, resolver_ruta
 
@@ -119,9 +118,7 @@ def acceso(request, token, slug):
         if acceso_vencido(registro):
             respuesta = render(request, "portal/acceso.html", {**contexto, "modo": "vencido"}, status=410)
         else:
-            form = SetPasswordForm(usuario, request.POST or None)
-            for campo in form.fields.values():
-                campo.widget.attrs.setdefault("class", "form-control")
+            form = CrearContrasenaForm(usuario, request.POST or None)
             if request.method == "POST" and form.is_valid():
                 form.save()
                 return entrar()
