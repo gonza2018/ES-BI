@@ -247,6 +247,25 @@ el dashboard **no puede usar `localStorage`, `fetch` ni formularios**, y las fue
 `Access-Control-Allow-Origin: *` (con `sandbox` el origen es opaco y sin eso el navegador las rechaza). Si algún día las
 tipografías no cargan, revisar esto antes de quitar el `sandbox`.
 
+## Informes semanales y novedades (/novedades/)
+
+Órdenes O-005 y O-005b. Dos series de informes en PDF: «Novedades de la semana» (Santiago del Estero) y
+«Fragilidad financiera» (Índice de Fragilidad). Se cargan a mano, sin tocar el código:
+
+1. Admin → **Informes semanales** → Agregar: serie, título, fecha, resumen (hasta 280 caracteres), el PDF
+   (hasta 5 MB) y, si hay, la miniatura PNG 1200×630. **Publicado** marcado → Guardar.
+2. Si el informe es de un tablero de /datos/ (por ejemplo el del Índice de Fragilidad), elegirlo en
+   **Tablero relacionado**: el visor de ese tablero muestra el botón «Descargar informe».
+
+Dónde aparece: tarjeta en la portada, arriba del pliegue y debajo de la franja de datos nuevos (el más
+reciente con «Descargar PDF» y los 3 anteriores); /novedades/ (archivo por mes, de a 12); y una página por
+informe con botones para compartir por WhatsApp y Facebook. La pastilla «Nuevo» dura 7 días.
+
+Los PDF viven en el disco de datos (`DATA_DIR/informes/`), no en el repositorio ni en /media/; solo se
+sirven por `/novedades/<slug>/descargar/`. Contador propio, sin IP ni cookies nuevas: descargas, vistas y
+compartidos en el admin (no cuenta bots ni dos descargas de la misma sesión en 30 minutos). Para mostrar las
+descargas al público: `MOSTRAR_CONTADOR_NOVEDADES=1`.
+
 ## Mensajes del formulario de contacto
 
 Cada mensaje se **guarda primero** en la base y **después** se intenta el aviso por correo

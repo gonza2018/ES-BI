@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Novedades e informes semanales | ES & BI{% endblock %}
+{% block meta %}
+    <meta name="description" content="Informes semanales de ES & BI en PDF: novedades de los datos de Santiago del Estero y fragilidad financiera de la Argentina.">
+    <link rel="canonical" href="{{ URL_BASE }}{% url 'novedades:lista' %}">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_AR">
+    <meta property="og:site_name" content="ES & BI">
+    <meta property="og:title" content="Novedades e informes semanales | ES & BI">
+    <meta property="og:url" content="{{ URL_BASE }}{% url 'novedades:lista' %}">
+    <meta property="og:image" content="{{ URL_BASE }}{% static 'sitio/img/og_es_bi.jpg' %}">
+    <meta name="twitter:card" content="summary_large_image">
+{% endblock %}
+
+{% block content %}
+{% include 'sitio/_nav.html' %}
+<main id="contenido" class="bg-light">
+<div class="container px-4 py-5">
+    <h1 class="display-5 fw-bold">Novedades</h1>
+    <p class="lead mb-4">Informes semanales en PDF, del más nuevo al más viejo.</p>
+    {% regroup pagina.object_list by fecha|date:"F Y" as meses %}
+    {% for mes in meses %}
+    <h2 class="h5 mt-4 text-capitalize">{{ mes.grouper }}</h2>
+    <ul class="list-group mb-2">
+        {% for i in mes.list %}
+        <li class="list-group-item d-flex flex-wrap align-items-center gap-2">
+            <span class="text-secondary small text-nowrap">{{ i.fecha|date:"d/m/Y" }}</span>
+            <span class="badge text-bg-light border">{{ i.get_serie_display }}</span>
+            <a href="{% url 'novedades:detalle' i.slug %}?desde=novedades" class="me-auto">{{ i.titulo }}</a>
+            {% if i.es_nuevo %}<span class="badge rounded-pill text-bg-primary pastilla-nuevo">Nuevo</span>{% endif %}
+            <a class="btn btn-outline-primary btn-sm" href="{% url 'novedades:descargar' i.slug %}?desde=novedades" aria-label="Descargar PDF: {{ i.titulo }}">
+                <i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i> PDF
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+    {% empty %}
+    <p>Todavía no hay informes publicados.</p>
+    {% endfor %}
+    {% if pagina.has_other_pages %}
+    <nav aria-label="Páginas" class="mt-4">
+        <ul class="pagination">
+            {% if pagina.has_previous %}<li class="page-item"><a class="page-link" href="?pagina={{ pagina.previous_page_number }}">Más nuevos</a></li>{% endif %}
+            <li class="page-item disabled"><span class="page-link">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span></li>
+            {% if pagina.has_next %}<li class="page-item"><a class="page-link" href="?pagina={{ pagina.next_page_number }}">Más viejos</a></li>{% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+</main>
+{% include 'sitio/_footer.html' %}
+{% endblock %}

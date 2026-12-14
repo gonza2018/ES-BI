@@ -111,3 +111,8 @@ a:focus-visible, button:focus-visible, .form-control:focus-visible {
 .datos-marco { flex: 1 1 auto; min-height: 0; background: #fff; }
 .datos-visor { display: block; width: 100%; height: 100%; border: 0; }
 .datos-visor:fullscreen { height: 100%; }
+
+/* Novedades de la semana (O-005): tarjeta de la portada, arriba del pliegue. */
+.novedades-portada { background: #eef3f8; border-bottom: 1px solid #dde3ea; }
+.novedades-anteriores li { padding: .4rem 0; border-top: 1px solid #dde3ea; min-width: 0; }
+.novedades-anteriores li:first-child { border-top: 0; }
