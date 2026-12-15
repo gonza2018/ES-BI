@@ -81,6 +81,7 @@ INSTALLED_APPS = [
     "sitio",
     "portal",
     "datos",
+    "novedades",
 ]
 
 MIDDLEWARE = [
@@ -200,6 +201,13 @@ PAQUETE_MAX_ARCHIVOS = 2000
 # Paquetes de libre acceso (/datos/): mientras el último se haya actualizado hace estos días
 # o menos, el menú muestra "Nuevo" y Inicio muestra la franja de aviso.
 DIAS_AVISO_DATOS = 15
+
+# Informes semanales en PDF (O-005): viven en el disco de datos y solo se sirven por
+# /novedades/<slug>/descargar/. La pastilla "Nuevo" dura estos días.
+INFORMES_ROOT = DATA_DIR / "informes"
+DIAS_NUEVO_NOVEDADES = 7
+# El contador de descargas no se muestra al público hasta que Gonzalo lo decida (O-005b).
+MOSTRAR_CONTADOR_NOVEDADES = env_bool("MOSTRAR_CONTADOR_NOVEDADES", False)
 
 DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 

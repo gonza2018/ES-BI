@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ informe.titulo }} | ES & BI{% endblock %}
+{% block meta %}
+    <meta name="description" content="{{ informe.resumen|default:informe.titulo|truncatechars:160 }}">
+    <link rel="canonical" href="{{ URL_BASE }}{{ informe.get_absolute_url }}">
+    <meta property="og:type" content="article">
+    <meta property="og:locale" content="es_AR">
+    <meta property="og:site_name" content="ES & BI">
+    <meta property="og:title" content="{{ informe.titulo }} · {{ informe.fecha|date:'d/m/Y' }}">
+    <meta property="og:description" content="{{ informe.resumen|default:informe.get_serie_display|truncatechars:160 }}">
+    <meta property="og:url" content="{{ URL_BASE }}{{ informe.get_absolute_url }}">
+    {% if informe.miniatura %}
+    <meta property="og:image" content="{{ URL_BASE }}{% url 'novedades:miniatura' informe.slug %}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    {% else %}
+    <meta property="og:image" content="{{ URL_BASE }}{% static 'sitio/img/og_es_bi.jpg' %}">
+    {% endif %}
+    <meta name="twitter:card" content="summary_large_image">
+{% endblock %}
+
+{% block content %}
+{% include 'sitio/_nav.html' %}
+<main id="contenido" class="bg-light">
+<div class="container px-4 py-5">
+    <p class="text-uppercase small fw-semibold text-primary mb-1">{{ informe.get_serie_display }}
+        {% if informe.es_nuevo %}<span class="badge rounded-pill text-bg-primary pastilla-nuevo ms-1">Nuevo</span>{% endif %}</p>
+    <h1 class="display-6 fw-bold">{{ informe.titulo }}</h1>
+    <p class="text-secondary">{{ informe.fecha|date:"l j \d\e F \d\e Y"|capfirst }}{% if informe.periodo_cubierto %} · {{ informe.periodo_cubierto }}{% endif %}</p>
+    {% if informe.resumen %}<p class="lead">{{ informe.resumen }}</p>{% endif %}
+    <div class="d-flex flex-wrap gap-2 my-4">
+        <a class="btn btn-primary btn-lg" href="{% url 'novedades:descargar' informe.slug %}?desde=pagina_informe">
+            <i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i> Descargar PDF
+        </a>
+        <a class="btn btn-outline-success btn-lg" href="{% url 'novedades:compartir' informe.slug 'whatsapp' %}?desde=pagina_informe" rel="noopener">
+            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp
+        </a>
+        <a class="btn btn-outline-primary btn-lg" href="{% url 'novedades:compartir' informe.slug 'facebook' %}?desde=pagina_informe" rel="noopener">
+            <i class="fa-brands fa-facebook" aria-hidden="true"></i> Facebook
+        </a>
+        {% if informe.paquete and informe.paquete.publico and informe.paquete.publicado %}
+        <a class="btn btn-link btn-lg" href="{% url 'datos:visor' informe.paquete.slug %}">Ver el tablero</a>
+        {% endif %}
+    </div>
+    {% if MOSTRAR_CONTADOR %}<p class="small text-secondary">{{ informe.descargas }} descarga{{ informe.descargas|pluralize }}</p>{% endif %}
+    <p><a href="{% url 'novedades:lista' %}">← Todas las novedades</a></p>
+</div>
+</main>
+{% include 'sitio/_footer.html' %}
+{% endblock %}

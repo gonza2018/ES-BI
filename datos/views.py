@@ -11,6 +11,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_safe
 
 from config.middleware import CSP_DATOS_PUBLICOS
+from novedades.models import InformeSemanal
 from portal.models import Paquete
 from portal.paquetes import TIPOS_SERVIDOS, resolver_ruta
 
@@ -38,7 +39,8 @@ def lista(request):
 @require_safe
 def visor(request, slug):
     paquete = _publico_o_404(slug)
-    return render(request, "datos/visor.html", {"paquete": paquete})
+    informe = InformeSemanal.publicados().filter(paquete=paquete).first()  # el más reciente
+    return render(request, "datos/visor.html", {"paquete": paquete, "informe": informe})
 
 
 @require_safe

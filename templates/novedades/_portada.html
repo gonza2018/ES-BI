@@ -1,0 +1,41 @@
+{# O-005: arriba del pliegue, debajo de la franja de datos nuevos. Sin informes publicados, no aparece. #}
+{% if novedades %}{% with i=novedades.0 %}
+<section class="novedades-portada" aria-labelledby="novedades-titulo">
+    <div class="container px-4 py-4">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-7">
+                <p class="text-uppercase small fw-semibold text-primary mb-1" id="novedades-titulo">
+                    {{ i.get_serie_display }}
+                    {% if i.es_nuevo %}<span class="badge rounded-pill text-bg-primary pastilla-nuevo ms-1">Nuevo</span>{% endif %}
+                </p>
+                <h2 class="h3 fw-bold mb-1"><a href="{% url 'novedades:detalle' i.slug %}?desde=portada" class="text-reset text-decoration-none">{{ i.titulo }}</a></h2>
+                <p class="text-secondary mb-2">{{ i.fecha|date:"l j \d\e F \d\e Y"|capfirst }}{% if i.periodo_cubierto %} · {{ i.periodo_cubierto }}{% endif %}</p>
+                {% if i.resumen %}<p class="mb-3">{{ i.resumen }}</p>{% endif %}
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-primary btn-lg" href="{% url 'novedades:descargar' i.slug %}?desde=portada">
+                        <i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i> Descargar PDF
+                    </a>
+                    <a class="btn btn-outline-success btn-lg" href="{% url 'novedades:compartir' i.slug 'whatsapp' %}?desde=portada" rel="noopener">
+                        <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Compartir
+                    </a>
+                    <a class="btn btn-link" href="{% url 'novedades:lista' %}">Ver todas las novedades</a>
+                </div>
+            </div>
+            {% if novedades|length > 1 %}
+            <div class="col-lg-5">
+                <p class="small fw-semibold text-secondary mb-2">Anteriores</p>
+                <ul class="list-unstyled novedades-anteriores mb-0">
+                    {% for a in novedades|slice:"1:" %}
+                    <li class="d-flex align-items-center gap-2">
+                        <span class="text-secondary small text-nowrap">{{ a.fecha|date:"d/m" }}</span>
+                        <a href="{% url 'novedades:detalle' a.slug %}?desde=portada" class="me-auto text-truncate">{{ a.titulo }}</a>
+                        <a class="btn btn-outline-primary btn-sm" href="{% url 'novedades:descargar' a.slug %}?desde=portada" aria-label="Descargar PDF: {{ a.titulo }}">PDF</a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endwith %}{% endif %}
