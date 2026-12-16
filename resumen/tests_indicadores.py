@@ -43,11 +43,32 @@ class CalculosTests(TestCase):
     def test_fila_del_cuadro(self):
         fila = ind.fila_cuadro("riesgo-pais", [["2019-06-10", 950.0], ["2023-12-07", 1920.0], ["2026-12-15", 947.0]])
         self.assertEqual(fila["actual"], "947 pb")
-        self.assertEqual(fila["al_asumir"], "1.920 pb")
-        self.assertEqual(fila["variacion"], "-50,7%")
+        self.assertEqual(fila["milei"]["valor"], "1.920 pb")
+        self.assertEqual(fila["milei"]["cambio"], "-50,7%")
+        self.assertEqual(fila["milei"]["clase"], "tendencia-buena")
         self.assertEqual(fila["parecido"], "10/06/2019")
         fila = ind.fila_cuadro("inflacion-mensual", [["2023-11-30", 12.8], ["2026-11-30", 1.5]])
-        self.assertEqual(fila["variacion"], "-11,3 p.p.")
+        self.assertEqual(fila["milei"]["cambio"], "-11,3 p.p.")
+
+    def test_dato_anterior_y_hace_un_anio_con_colores(self):
+        puntos = [["2025-06-30", 7.6], ["2026-03-31", 7.8], ["2026-06-30", 7.9]]
+        fila = ind.fila_cuadro("desempleo", puntos)
+        self.assertEqual(fila["anterior"]["valor"], "7,8%")
+        self.assertEqual(fila["anterior"]["flecha"], "▲")
+        self.assertEqual(fila["anterior"]["clase"], "tendencia-mala")
+        self.assertEqual(fila["hace_un_anio"]["fecha"], "2T-2025")
+        self.assertEqual(fila["hace_un_anio"]["cambio"], "+0,3 p.p.")
+        salario = ind.fila_cuadro("salario-cbt", [["2025-08-31", 1.30], ["2026-07-31", 1.20], ["2026-08-31", 1.25]])
+        self.assertEqual(salario["anterior"]["clase"], "tendencia-buena")
+        self.assertEqual(salario["hace_un_anio"]["clase"], "tendencia-mala")
+        dolar = ind.fila_cuadro("dolar-oficial", [["2026-12-14", 1629.0], ["2026-12-15", 1625.0]])
+        self.assertEqual(dolar["anterior"]["clase"], "tendencia-neutra")
+        self.assertIsNone(dolar["hace_un_anio"])
+
+    def test_hace_un_anio_en_series_diarias_toma_el_ultimo_habil(self):
+        puntos = [["2025-12-12", 1450.0], ["2025-12-16", 1460.0], ["2026-12-15", 1625.0]]
+        self.assertEqual(ind.punto_hace_un_anio(puntos), ["2025-12-12", 1450.0])
+        self.assertEqual(ind.punto_hace_un_anio([["2024-02-29", 1.0], ["2025-02-28", 2.0]]), ["2024-02-29", 1.0])
 
     def test_record_sin_antecedentes(self):
         fila = ind.fila_cuadro("deuda-bruta", [["2019-01-31", 335661.3], ["2023-11-30", 425555.9],

@@ -2,22 +2,23 @@
 {% if panel %}
 <section class="indicadores my-5" aria-labelledby="indicadores-titulo">
     <h2 class="h4 fw-bold" id="indicadores-titulo">Indicadores clave: hoy y al asumir Milei</h2>
-    <p class="small text-secondary">Último dato disponible, el que recibió el gobierno de Milei (último dato anterior al 10/12/2023) y la última vez que tuvo un valor parecido antes de esta gestión, para ubicarlo en la historia. El dólar se compara en términos reales, a precios de hoy.</p>
+    <p class="small text-secondary">Último dato, el anterior y el del mismo período del año pasado, el que recibió el gobierno de Milei (último dato anterior al 10/12/2023) y la última vez que tuvo un valor parecido antes de esta gestión, para ubicarlo en la historia. El dólar se compara en términos reales, a precios de hoy. Las flechas en verde marcan un cambio favorable y en rojo, uno desfavorable; en el dólar van en gris.</p>
     <div class="table-responsive">
         <table class="table table-sm align-middle indicadores-cuadro">
             <thead>
-                <tr><th scope="col">Indicador</th><th scope="col">Último dato</th><th scope="col">Recibió Milei</th><th scope="col">Variación</th><th scope="col">Último valor parecido antes de Milei</th></tr>
+                <tr><th scope="col">Indicador</th><th scope="col">Último dato</th><th scope="col">Dato anterior</th><th scope="col">Hace un año</th><th scope="col">Recibió Milei</th><th scope="col">Último valor parecido antes de Milei</th></tr>
             </thead>
             <tbody>
                 {% for f in panel.filas %}
                 <tr>
                     <th scope="row">{{ f.nombre }}<br><span class="small text-secondary fw-normal">{{ f.fuente }}</span></th>
                     {% if f.sin_datos %}
-                    <td colspan="4" class="text-secondary">s/d</td>
+                    <td colspan="5" class="text-secondary">s/d</td>
                     {% else %}
                     <td class="text-nowrap">{{ f.actual }}<br><span class="small text-secondary">{{ f.fecha_actual }}</span></td>
-                    <td class="text-nowrap">{{ f.al_asumir }}<br><span class="small text-secondary">{{ f.fecha_al_asumir }}</span></td>
-                    <td class="text-nowrap">{{ f.variacion }}</td>
+                    <td class="text-nowrap">{% include 'resumen/_celda_comparacion.html' with c=f.anterior %}</td>
+                    <td class="text-nowrap">{% include 'resumen/_celda_comparacion.html' with c=f.hace_un_anio %}</td>
+                    <td class="text-nowrap">{% include 'resumen/_celda_comparacion.html' with c=f.milei %}</td>
                     <td>{{ f.parecido }}</td>
                     {% endif %}
                 </tr>
