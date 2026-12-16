@@ -1,0 +1,13 @@
+{# Franja del resumen económico diario en la portada. Sin resúmenes publicados, no aparece. #}
+{% if resumen_ultimo %}{% with r=resumen_ultimo %}
+<section class="resumen-portada border-bottom" aria-labelledby="resumen-titulo">
+    <div class="container px-4 py-3 d-flex flex-wrap align-items-center gap-3">
+        <p class="text-uppercase small fw-semibold text-primary mb-0" id="resumen-titulo">
+            Resumen económico · {{ r.fecha|date:"d/m" }}
+            {% if r.es_nuevo %}<span class="badge rounded-pill text-bg-primary pastilla-nuevo ms-1">Hoy</span>{% endif %}
+        </p>
+        <a href="{{ r.get_absolute_url }}" class="fw-semibold me-auto">{{ r.titulo }}</a>
+        <a class="btn btn-outline-primary btn-sm" href="{% url 'resumen:lista' %}">Ver todos</a>
+    </div>
+</section>
+{% endwith %}{% endif %}

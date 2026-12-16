@@ -6,6 +6,7 @@ from django.views.static import serve
 
 from datos.sitemaps import DatosSitemap
 from novedades.sitemaps import NovedadesSitemap
+from resumen.sitemaps import ResumenSitemap
 from sitio.sitemaps import SitioSitemap
 
 from . import operacion
@@ -23,7 +24,9 @@ urlpatterns = [
     path("portal/", include("portal.urls")),
     path("datos/", include("datos.urls")),
     path("novedades/", include("novedades.urls")),
-    path("sitemap.xml", sitemap, {"sitemaps": {"sitio": SitioSitemap, "datos": DatosSitemap, "novedades": NovedadesSitemap}}, name="sitemap"),
+    path("resumen/", include("resumen.urls")),
+    path("sitemap.xml", sitemap, {"sitemaps": {"sitio": SitioSitemap, "datos": DatosSitemap, "novedades": NovedadesSitemap,
+                                        "resumen": ResumenSitemap}}, name="sitemap"),
     # Medios PÚBLICOS: solo imágenes de fichas de proyectos.
     # Los paquetes privados del portal viven en otro directorio y no se sirven acá.
     re_path(r"^media/(?P<path>proyectos/.+)$", serve, {"document_root": settings.MEDIA_ROOT}),

@@ -55,6 +55,8 @@ REDIRIGIR_A_CANONICO = env_list("REDIRIGIR_A_CANONICO", "")
 
 # Token para descargar respaldos desde un script (ver README). Vacío = deshabilitado.
 RESPALDO_TOKEN = os.environ.get("RESPALDO_TOKEN", "").strip()
+# Token de la tarea programada que publica el resumen diario (POST /resumen/api/publicar/). Vacío = API apagada.
+RESUMEN_TOKEN = os.environ.get("RESUMEN_TOKEN", "").strip()
 
 # Directorio de datos persistentes (disco de Render montado en /var/data).
 # "or": una variable definida pero vacía (DATA_DIR= en el .env) también usa el valor por defecto.
@@ -82,6 +84,7 @@ INSTALLED_APPS = [
     "portal",
     "datos",
     "novedades",
+    "resumen",
 ]
 
 MIDDLEWARE = [
@@ -208,6 +211,9 @@ INFORMES_ROOT = DATA_DIR / "informes"
 DIAS_NUEVO_NOVEDADES = 7
 # El contador de descargas no se muestra al público hasta que Gonzalo lo decida (O-005b).
 MOSTRAR_CONTADOR_NOVEDADES = env_bool("MOSTRAR_CONTADOR_NOVEDADES", False)
+
+# Resumen económico diario (/resumen/): la pastilla "Nuevo" dura estos días.
+DIAS_NUEVO_RESUMEN = 1
 
 DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 

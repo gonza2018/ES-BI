@@ -19,6 +19,9 @@
                     <a class="nav-link{% if request.resolver_match.namespace == 'datos' %} active{% endif %}" href="{% url 'datos:lista' %}"{% if request.resolver_match.namespace == 'datos' %} aria-current="page"{% endif %}>DATOS{% if DATOS.nuevo %} <span class="badge rounded-pill text-bg-primary pastilla-nuevo">Nuevo</span>{% endif %}</a>
                 </li>
                 {% endif %}
+                <li class="nav-item">
+                    <a class="nav-link{% if request.resolver_match.namespace == 'resumen' %} active{% endif %}" href="{% url 'resumen:lista' %}"{% if request.resolver_match.namespace == 'resumen' %} aria-current="page"{% endif %}>RESUMEN DIARIO</a>
+                </li>
                 <li class="nav-item"><a class="nav-link" href="{% url 'sitio:inicio' %}#contacto">CONTACTO</a></li>
                 <li class="nav-item ms-lg-3">
                     <a class="nav-link acceso-clientes" href="{% url 'portal:inicio' %}">

@@ -13,6 +13,7 @@ from django.views.decorators.http import require_safe, require_http_methods
 from .contenido import SERVICIOS, SERVICIOS_EN_DIAPOSITIVAS
 from .forms import ContactoForm
 from novedades.models import InformeSemanal
+from resumen.models import ResumenDiario
 
 from .models import MensajeContacto, Proyecto
 
@@ -28,6 +29,7 @@ def _contexto_inicio(form=None, error_envio=False):
         "diapositivas": SERVICIOS_EN_DIAPOSITIVAS,
         # O-005: el informe más reciente y los 3 anteriores (de cualquier serie), del más nuevo al más viejo.
         "novedades": list(InformeSemanal.publicados()[:4]),
+        "resumen_ultimo": ResumenDiario.publicados().first(),
     }
 
 
@@ -156,6 +158,8 @@ def robots_txt(request):
         "User-agent: *",
         "Allow: /datos/",
         "Allow: /novedades/",
+        "Allow: /resumen/",
+        "Disallow: /resumen/api/",
         "Disallow: /portal/",
         "Disallow: /gestion/",
         "Disallow: /contacto/",

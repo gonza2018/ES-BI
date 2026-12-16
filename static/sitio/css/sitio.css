@@ -116,3 +116,17 @@ a:focus-visible, button:focus-visible, .form-control:focus-visible {
 .novedades-portada { background: #eef3f8; border-bottom: 1px solid #dde3ea; }
 .novedades-anteriores li { padding: .4rem 0; border-top: 1px solid #dde3ea; min-width: 0; }
 .novedades-anteriores li:first-child { border-top: 0; }
+
+/* Resumen económico diario (/resumen/) */
+.resumen-articulo { max-width: 860px; }
+.resumen-cuerpo h2 { font-size: 1.4rem; font-weight: 700; margin-top: 2rem; }
+.resumen-cuerpo h3 { font-size: 1.15rem; font-weight: 700; margin-top: 1.5rem; }
+.resumen-cuerpo table { width: 100%; margin-bottom: 1rem; border-collapse: collapse; font-size: .95rem; }
+.resumen-cuerpo th, .resumen-cuerpo td { padding: .4rem .6rem; border-bottom: 1px solid #dee2e6; text-align: left; }
+.resumen-cuerpo thead th { background: #e9ecef; }
+.resumen-cuerpo blockquote {
+    background: #f1f4f9; border-left: 4px solid #0d6efd; padding: .75rem 1rem; margin: 1rem 0; border-radius: .25rem;
+}
+.resumen-cuerpo blockquote p:last-child { margin-bottom: 0; }
+@media (max-width: 576px) { .resumen-cuerpo table { display: block; overflow-x: auto; } }
+.resumen-portada { background: #f8f9fa; }
