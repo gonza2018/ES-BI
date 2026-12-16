@@ -92,3 +92,23 @@ class ResumenDiario(models.Model):
     def save(self, *args, **kwargs):
         self.contenido_html = markdown_a_html(self.contenido)
         super().save(*args, **kwargs)
+
+
+class SerieIndicador(models.Model):
+    """Serie histórica de un indicador del cuadro (ver resumen/indicadores.py). datos = [["AAAA-MM-DD", valor], ...]."""
+
+    slug = models.SlugField("indicador", max_length=40, unique=True)
+    datos = models.JSONField("datos", default=list, blank=True)
+    actualizado = models.DateTimeField("actualizado", auto_now=True)
+
+    class Meta:
+        verbose_name = "serie de indicador"
+        verbose_name_plural = "series de indicadores"
+        ordering = ["slug"]
+
+    def __str__(self):
+        return self.slug
+
+    @property
+    def ultimo(self):
+        return self.datos[-1] if self.datos else None

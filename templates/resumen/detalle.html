@@ -34,6 +34,7 @@
     <div class="resumen-cuerpo">
         {{ resumen.contenido_html|safe }}
     </div>
+    {% include 'resumen/_indicadores.html' %}
     <div class="d-flex flex-wrap gap-2 my-4">
         <a class="btn btn-outline-success" href="https://wa.me/?text={{ resumen.titulo|urlencode }}%20{{ URL_BASE|urlencode }}{{ resumen.get_absolute_url|urlencode }}" rel="noopener" target="_blank">
             <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Compartir por WhatsApp

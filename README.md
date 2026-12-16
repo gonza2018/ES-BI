@@ -291,6 +291,22 @@ enviar. También se puede cargar o corregir a mano en Admin → **Resúmenes dia
 - `version_corta` y `notas_revision` **no se publican**: quedan en el admin para copiar a redes y revisar.
 - Un resumen con fecha futura o sin **Publicado** no se ve.
 
+### Indicadores clave (cuadro y gráficos)
+
+Cada resumen y la portada de /resumen/ muestran un cuadro con dólar oficial, inflación mensual e interanual,
+deuda bruta en dólares, riesgo país, desempleo, salario promedio en canastas básicas y pobreza de personas:
+último dato, el que «recibió» Milei (último dato de un período cerrado antes del 10/12/2023), la variación y
+el último valor parecido **antes** de esa fecha. El dólar se compara en términos reales (deflactado por el
+IPC). Debajo van los gráficos desde 2019 (SVG generado en el servidor, sin JavaScript). Código:
+`resumen/indicadores.py`; series en Admin → **Series de indicadores**.
+
+- **Automáticas**: dólar A3500, inflación (BCRA), riesgo país (ArgentinaDatos), desempleo, pobreza y
+  salario/CBT (datos.gob.ar). Se actualizan con `POST /resumen/api/indicadores/` y `{"actualizar": true}`
+  (lo hace la tarea de las 7:00) o con `python manage.py actualizar_indicadores`.
+- **Deuda bruta**: el sitio de Finanzas no responde fuera de la Argentina, así que se carga a mano:
+  `{"serie": "deuda-bruta", "puntos": [["2026-11-30", 491000.5]]}` en la misma API. La serie 2019-oct 2026
+  viene en `resumen/datos/deuda-bruta.json` y se carga sola la primera vez.
+
 ## Mensajes del formulario de contacto
 
 Cada mensaje se **guarda primero** en la base y **después** se intenta el aviso por correo

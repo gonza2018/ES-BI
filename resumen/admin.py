@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.utils.html import format_html
 
-from .models import ResumenDiario
+from .models import ResumenDiario, SerieIndicador
 
 
 @admin.register(ResumenDiario)
@@ -38,3 +38,13 @@ class ResumenDiarioAdmin(admin.ModelAdmin):
     @admin.action(description="Despublicar")
     def despublicar(self, request, queryset):
         queryset.update(publicado=False)
+
+
+@admin.register(SerieIndicador)
+class SerieIndicadorAdmin(admin.ModelAdmin):
+    list_display = ("slug", "cantidad", "ultimo", "actualizado")
+    readonly_fields = ("actualizado",)
+
+    @admin.display(description="puntos")
+    def cantidad(self, obj):
+        return len(obj.datos or [])
