@@ -34,6 +34,7 @@ El admin está en **`/gestion/`** (no en `/admin/`).
 | `IP_CLIENTE_PROXIES` | `1` (defecto) | Cuántas IPs contar desde la derecha en `X-Forwarded-For`. |
 | `CONTACTO_DESTINATARIOS` | `gserelic@gmail.com` | Recibe la confirmación de cada paquete subido. |
 | `RESPALDO_TOKEN` | 40+ caracteres aleatorios | Permite que el script de Windows descargue respaldos. Vacío = deshabilitado. |
+| `RESUMEN_TOKEN` | 40+ caracteres aleatorios | Permite que la tarea programada publique el resumen diario (`POST /resumen/api/publicar/`). Vacío = API apagada. |
 | `SECURE_HSTS_SECONDS` | `3600` al principio | Subir a `31536000` (1 año) cuando todo esté verificado. |
 
 > **Correo:** con `FORMSPREE_ID` el formulario envía por HTTPS y funciona en cualquier plan. Sin ella usa SMTP,
@@ -265,6 +266,30 @@ Los PDF viven en el disco de datos (`DATA_DIR/informes/`), no en el repositorio 
 sirven por `/novedades/<slug>/descargar/`. Contador propio, sin IP ni cookies nuevas: descargas, vistas y
 compartidos en el admin (no cuenta bots ni dos descargas de la misma sesión en 30 minutos). Para mostrar las
 descargas al público: `MOSTRAR_CONTADOR_NOVEDADES=1`.
+
+## Resumen económico diario (/resumen/)
+
+Una página por día hábil en `/resumen/AAAA-MM-DD/`, el archivo en `/resumen/` (de a 20, por mes) y
+`/resumen/hoy/`, que siempre lleva al último. Aparece en el menú (RESUMEN DIARIO), en una franja arriba de la
+portada y en el `sitemap.xml`. Cada página lleva título y descripción para Google, `canonical`, Open Graph y
+datos estructurados `NewsArticle`, firmada con `FIRMA_NOMBRE`.
+
+**Cómo se carga.** Lo publica una tarea programada (lunes a viernes, 7:00) con un POST JSON:
+
+```
+POST /resumen/api/publicar/
+Authorization: Bearer <RESUMEN_TOKEN>
+{"fecha": "2026-12-16", "titulo": "...", "descripcion": "...", "contenido": "Markdown...",
+ "version_corta": "texto para redes", "notas_revision": "datos sin verificar", "publicado": true}
+```
+
+`fecha` es opcional (hoy). Si ya hay un resumen de esa fecha, se reemplaza: para corregir, se vuelve a
+enviar. También se puede cargar o corregir a mano en Admin → **Resúmenes diarios**.
+
+- `contenido` va en Markdown (subtítulos `##`, viñetas, tablas, recuadros `>`). Se guarda convertido a HTML
+  limpio: no pasan scripts, estilos ni imágenes. Un `#` del texto baja a subtítulo (el título lo pone la página).
+- `version_corta` y `notas_revision` **no se publican**: quedan en el admin para copiar a redes y revisar.
+- Un resumen con fecha futura o sin **Publicado** no se ve.
 
 ## Mensajes del formulario de contacto
 
