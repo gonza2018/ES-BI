@@ -130,3 +130,5 @@ a:focus-visible, button:focus-visible, .form-control:focus-visible {
 .resumen-cuerpo blockquote p:last-child { margin-bottom: 0; }
 @media (max-width: 576px) { .resumen-cuerpo table { display: block; overflow-x: auto; } }
 .resumen-portada { background: #f8f9fa; }
+.grafico-indicador { width: 100%; height: auto; background: #f8f9fa; border: 1px solid #dee2e6; border-radius: .25rem; }
+.indicadores-cuadro th, .indicadores-cuadro td { font-size: .92rem; }

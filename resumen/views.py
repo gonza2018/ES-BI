@@ -13,7 +13,9 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST, require_safe
 
+from . import indicadores
 from .models import ResumenDiario
+from .servicio_indicadores import actualizar_todo, guardar
 
 CAMPOS_API = ("titulo", "descripcion", "contenido", "version_corta", "notas_revision")
 MAX_CUERPO_API = 200 * 1024
@@ -22,7 +24,7 @@ MAX_CUERPO_API = 200 * 1024
 @require_safe
 def lista(request):
     pagina = Paginator(ResumenDiario.publicados(), 20).get_page(request.GET.get("pagina"))
-    return render(request, "resumen/lista.html", {"pagina": pagina})
+    return render(request, "resumen/lista.html", {"pagina": pagina, "panel": indicadores.panel()})
 
 
 @require_safe
@@ -47,6 +49,7 @@ def detalle(request, fecha):
     return render(request, "resumen/detalle.html", {
         "resumen": resumen,
         "datos_estructurados": _datos_estructurados(request, resumen),
+        "panel": indicadores.panel(),
         "anterior": publicados.filter(fecha__lt=dia).first(),
         "siguiente": publicados.filter(fecha__gt=dia).order_by("fecha").first(),
     })
@@ -135,3 +138,38 @@ def publicar(request):
         "palabras": resumen.palabras(),
         "url": request.build_absolute_uri(resumen.get_absolute_url()),
     }, status=201 if creado else 200)
+
+
+def _leer_json(request):
+    if len(request.body) > MAX_CUERPO_API:
+        return None, JsonResponse({"error": "El envío pesa más de 200 KB."}, status=413)
+    try:
+        datos = json.loads(request.body)
+        if not isinstance(datos, dict):
+            raise ValueError
+    except ValueError:
+        return None, JsonResponse({"error": "El cuerpo tiene que ser un objeto JSON."}, status=400)
+    return datos, None
+
+
+@csrf_exempt
+@never_cache
+@require_POST
+def api_indicadores(request):
+    """Series del cuadro de indicadores. POST JSON con `Authorization: Bearer <RESUMEN_TOKEN>`.
+
+    {"actualizar": true}: baja del BCRA y de ArgentinaDatos el dólar, la inflación y el riesgo país.
+    {"serie": "deuda-bruta", "puntos": [["2026-11-30", 491000.5]], "reemplazar": false}: carga datos a mano.
+    """
+    if not _token_valido(request):
+        return JsonResponse({"error": "No autorizado."}, status=403)
+    datos, error = _leer_json(request)
+    if error:
+        return error
+    if datos.get("actualizar"):
+        return JsonResponse({"ok": True, **actualizar_todo()})
+    try:
+        total = guardar(str(datos.get("serie", "")), datos.get("puntos") or [], bool(datos.get("reemplazar")))
+    except (TypeError, ValueError) as e:
+        return JsonResponse({"error": str(e)}, status=400)
+    return JsonResponse({"ok": True, "serie": datos["serie"], "puntos": total})

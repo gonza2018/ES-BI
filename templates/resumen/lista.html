@@ -21,6 +21,7 @@
 <div class="container px-4 py-5">
     <h1 class="display-5 fw-bold">Resumen económico diario</h1>
     <p class="lead mb-4">Lo más importante de la economía argentina, cada día hábil antes de las 8: dólar, riesgo país, reservas, inflación, agro y la agenda del día, con datos y fuentes.</p>
+    {% if pagina.number == 1 %}{% include 'resumen/_indicadores.html' %}{% endif %}
     {% regroup pagina.object_list by fecha|date:"F Y" as meses %}
     {% for mes in meses %}
     <h2 class="h5 mt-4 text-capitalize">{{ mes.grouper }}</h2>
