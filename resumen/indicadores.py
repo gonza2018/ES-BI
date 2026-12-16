@@ -16,7 +16,7 @@ import json
 import math
 import urllib.request
 from bisect import bisect_right
-from datetime import date
+from datetime import date, timedelta
 
 from django.utils import timezone
 
@@ -31,43 +31,51 @@ RIESGO_URL = "https://api.argentinadatos.com/v1/finanzas/indices/riesgo-pais"
 # Cómo se buscan los valores parecidos: ("rel", 0.03) = ±3%; ("abs", 0.1) = ±0,1 puntos.
 SERIES = {
     "dolar-oficial": {
+        "mejor": None,
         "nombre": "Dólar oficial mayorista", "unidad": "$ por USD", "decimales": 2, "prefijo": "$",
         "fuente": "BCRA (Com. A 3500)", "frecuencia": "diaria", "bcra": 5, "desde": "2002-03-01",
         "parecido": ("rel", 0.03), "real": True,
     },
     "inflacion-mensual": {
+        "mejor": 'baja',
         "nombre": "Inflación mensual", "unidad": "%", "decimales": 1, "sufijo": "%",
         "fuente": "INDEC vía BCRA", "frecuencia": "mensual", "bcra": 27, "desde": "1943-01-01",
         "parecido": ("abs", 0.1),
     },
     "inflacion-interanual": {
+        "mejor": 'baja',
         "nombre": "Inflación interanual", "unidad": "%", "decimales": 1, "sufijo": "%",
         "fuente": "INDEC vía BCRA", "frecuencia": "mensual", "bcra": 28, "desde": "1944-01-01",
         "parecido": ("rel", 0.03),
     },
     "deuda-bruta": {
+        "mejor": 'baja',
         "nombre": "Deuda bruta en dólares", "unidad": "millones de USD", "decimales": 0, "prefijo": "USD ",
         "sufijo": " M", "fuente": "Secretaría de Finanzas", "frecuencia": "mensual",
         "parecido": ("rel", 0.01),
     },
     "desempleo": {
+        "mejor": 'baja',
         "nombre": "Tasa de desempleo", "unidad": "%", "decimales": 1, "sufijo": "%",
         "fuente": "INDEC, EPH (31 aglomerados)", "frecuencia": "trimestral",
         "datosgob": [("42.3_EPH_PUNTUATAL_0_M_30", "trimestre", 100)], "parecido": ("abs", 0.2),
     },
     "salario-cbt": {
+        "mejor": 'sube',
         "nombre": "Salario promedio en canastas básicas", "unidad": "canastas básicas totales", "decimales": 2,
         "sufijo": " CBT", "fuente": "RIPTE (Sec. de Trabajo) / CBT por adulto equivalente (INDEC)",
         "frecuencia": "mensual", "cociente": ("158.1_REPTE_0_0_5", "150.1_LA_POBREZA_0_D_13"),
         "parecido": ("rel", 0.03),
     },
     "pobreza": {
+        "mejor": 'baja',
         "nombre": "Pobreza (personas)", "unidad": "% de personas", "decimales": 1, "sufijo": "%",
         "fuente": "INDEC, EPH (31 aglomerados)", "frecuencia": "semestral",
         "datosgob": [("64.1_T_0_0_5", "onda", 100), ("64.2_POBLACION_NUA_0_0_34_74", "semestre", 100)],
         "parecido": ("abs", 0.5),
     },
     "riesgo-pais": {
+        "mejor": 'baja',
         "nombre": "Riesgo país", "unidad": "puntos básicos", "decimales": 0, "sufijo": " pb",
         "fuente": "JP Morgan vía ArgentinaDatos", "frecuencia": "diaria", "argentinadatos": True,
         "parecido": ("rel", 0.03),
@@ -266,6 +274,45 @@ def variacion(actual, base, conf):
     return f"{'+' if cambio >= 0 else ''}{cambio:,.1f}%".replace(",", "X").replace(".", ",").replace("X", ".")
 
 
+def punto_hace_un_anio(puntos):
+    """Dato del mismo período del año anterior (o el último disponible hasta esa fecha, con 10 días de margen)."""
+    actual = _fecha(puntos[-1][0])
+    try:
+        objetivo = actual.replace(year=actual.year - 1)
+    except ValueError:  # 29 de febrero
+        objetivo = actual.replace(year=actual.year - 1, day=28)
+    if objetivo.month != actual.month or (actual + timedelta(days=1)).month != actual.month:
+        objetivo = date(objetivo.year, objetivo.month, calendar.monthrange(objetivo.year, objetivo.month)[1])
+    candidatos = [p for p in puntos if _fecha(p[0]) <= objetivo]
+    if not candidatos or (objetivo - _fecha(candidatos[-1][0])).days > 10:
+        return None
+    return candidatos[-1]
+
+
+def comparar(actual, base, conf):
+    """Celda de comparación: valor y fecha de la base, variación, flecha y si el cambio es bueno o malo."""
+    if not base:
+        return None
+    diferencia = actual[1] - base[1]
+    if abs(diferencia) < 1e-9:
+        flecha, clase = "=", "tendencia-neutra"
+    else:
+        flecha = "▲" if diferencia > 0 else "▼"
+        mejor = conf.get("mejor")
+        if mejor is None:
+            clase = "tendencia-neutra"
+        else:
+            buena = (diferencia > 0) == (mejor == "sube")
+            clase = "tendencia-buena" if buena else "tendencia-mala"
+    return {
+        "valor": formatear(base[1], conf),
+        "fecha": formatear_fecha(base[0], conf["frecuencia"]),
+        "cambio": variacion(actual[1], base[1], conf),
+        "flecha": flecha,
+        "clase": clase,
+    }
+
+
 def fila_cuadro(slug, puntos, inflacion_mensual=None):
     conf = SERIES[slug]
     if not puntos:
@@ -293,9 +340,9 @@ def fila_cuadro(slug, puntos, inflacion_mensual=None):
         "fuente": conf["fuente"],
         "actual": formatear(actual[1], conf),
         "fecha_actual": formatear_fecha(actual[0], conf["frecuencia"]),
-        "al_asumir": formatear(al_asumir[1], conf) if al_asumir else "s/d",
-        "fecha_al_asumir": formatear_fecha(al_asumir[0], conf["frecuencia"]) if al_asumir else "",
-        "variacion": variacion(actual[1], al_asumir[1] if al_asumir else None, conf),
+        "anterior": comparar(actual, puntos[-2] if len(puntos) > 1 else None, conf),
+        "hace_un_anio": comparar(actual, punto_hace_un_anio(puntos), conf),
+        "milei": comparar(actual, al_asumir, conf),
         "parecido": texto_parecido,
     }
 

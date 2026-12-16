@@ -132,3 +132,7 @@ a:focus-visible, button:focus-visible, .form-control:focus-visible {
 .resumen-portada { background: #f8f9fa; }
 .grafico-indicador { width: 100%; height: auto; background: #f8f9fa; border: 1px solid #dee2e6; border-radius: .25rem; }
 .indicadores-cuadro th, .indicadores-cuadro td { font-size: .92rem; }
+/* Tendencia en el cuadro de indicadores: tonos claros para que se lean impresos en blanco y negro */
+.tendencia-buena { color: #4caf50; }
+.tendencia-mala { color: #e57373; }
+.tendencia-neutra { color: #868e96; }
